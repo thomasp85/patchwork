@@ -109,6 +109,35 @@ for (p in plots_aligned) {
 }
 ```
 
+## Matching a partially filled grid
+
+Equal grid dimensions can give panels different heights across pages. Empty rows reserve panel space and omit space for titles, axes, and margins. To keep panel dimensions consistent, fill unused positions with blank plots that reserve the same space as the other plots in the grid.
+
+Use `geom_blank()` to train the same scales and set the decorations to transparent. Render both pages at the same width and height.
+
+```{r, fig.width=6, fig.height=7.68}
+plots <- lapply(seq_len(8), function(i) {
+  ggplot(mtcars, aes(wt, mpg)) +
+    geom_point() +
+    ggtitle(paste('Panel', i))
+})
+
+blank <- ggplot(mtcars, aes(wt, mpg)) +
+  geom_blank() +
+  ggtitle('Panel') +
+  theme(
+    axis.text = element_text(colour = 'transparent'),
+    axis.title = element_text(colour = 'transparent'),
+    axis.ticks = element_line(colour = 'transparent'),
+    plot.title = element_text(colour = 'transparent'),
+    panel.background = element_rect(fill = NA, colour = NA),
+    panel.grid = element_line(colour = 'transparent')
+  )
+
+wrap_plots(plots, nrow = 4, ncol = 2)
+wrap_plots(c(plots[1:4], rep(list(blank), 4)), nrow = 4, ncol = 2)
+```
+
 ## Want more?
 Multipage alignment is just a small part of patchwork. Check out the other 
 guides to learn about [assembling plots](assembly.html), 
